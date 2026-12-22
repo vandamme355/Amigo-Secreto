@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  // Sustituir REEMPLAZAR_UID_ADMIN por el UID real de Authentication.
+  function admin(){return request.auth != null && request.auth.uid == "REEMPLAZAR_UID_ADMIN";}
+  function own(uid){return request.auth != null && request.auth.uid == uid;}
+  function validName(n){return n in ['Damy','Christian','Angela','Lili','Eliseo','Micky','Ruben','Felipe','Jorge','Ismael'];}
+  match /players/{uid} {
+   allow get: if admin() || own(uid);
+   allow list: if admin();
+   allow create, delete: if admin();
+   allow update: if admin() || (
+    own(uid) && resource.data.revealed == false &&
+    request.resource.data.revealed == true &&
+    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealed']) &&
+    getAfter(/databases/$(database)/documents/status/$(resource.data.name)).data.revealed == true &&
+    getAfter(/databases/$(database)/documents/status/$(resource.data.name)).data.round == resource.data.round &&
+    getAfter(/databases/$(database)/documents/status/$(resource.data.name)).data.uid == uid
+   );
+  }
+  match /status/{name} {
+   allow get, list: if true;
+   allow create, delete: if admin() && validName(name);
+   allow update: if admin() || (
+    own(resource.data.uid) && validName(name) &&
+    resource.data.revealed == false && request.resource.data.revealed == true &&
+    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealed']) &&
+    getAfter(/databases/$(database)/documents/players/$(resource.data.uid)).data.revealed == true &&
+    getAfter(/databases/$(database)/documents/players/$(resource.data.uid)).data.name == name &&
+    getAfter(/databases/$(database)/documents/players/$(resource.data.uid)).data.round == resource.data.round
+   );
+  }
+  match /{document=**} {allow read, write: if false;}
+ }
+}
