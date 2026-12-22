@@ -7,5 +7,5 @@ export const firebaseConfig = {
   messagingSenderId: "211154244230",
   appId: "1:211154244230:web:d2bf3deef987f7c344b707"
 };
-// UID de la cuenta de administrador (pendiente de crear).
-export const adminUid = "";
+// UID de la cuenta de administrador .
+export const adminUid = "YRD0IFsHVldnS4SJQa4OP1mR0Sc2";
