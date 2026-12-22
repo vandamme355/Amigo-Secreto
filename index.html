@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es-CL">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b25"><title>Amigo Secreto · La ruleta</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="lights" aria-hidden="true">✦　✧　✦　✧　✦　✧　✦　✧　✦</div>
+<main>
+<header><span class="eyebrow">NAVIDAD ENTRE AMIGOS</span><h1>Amigo <em>Secreto</em></h1><p>Diez amigos. Diez regalos. Una sorpresa.</p><div class="connection" id="connection" role="status">Conectando…</div></header>
+<div class="layout">
+<section class="card game">
+<div class="wheel-wrap"><span class="pointer" aria-hidden="true"></span><canvas id="wheel" width="700" height="700" aria-label="Ruleta de diez participantes"></canvas><div class="hub" aria-hidden="true">🎁</div></div>
+<div id="login"><h2>Tu momento de suerte</h2><form id="loginForm"><label for="person">¿Quién eres?</label><select id="person" required><option value="">Selecciona tu nombre</option></select><label for="code">Código personal</label><input id="code" type="password" autocomplete="current-password" placeholder="Tu código de invitación" required><button class="primary" id="enter">Entrar a la ruleta</button></form></div>
+<div id="game" hidden><h2 id="greeting"></h2><p id="gameHint">La ruleta revelará únicamente tu amigo secreto.</p><button class="primary" id="spin">Girar ruleta ✨</button><div id="result" class="result" hidden><span>TU AMIGO SECRETO ES</span><strong id="recipient"></strong><p>¡Guarda la sorpresa hasta Navidad!</p></div><button id="logout" class="quiet">Cerrar sesión</button></div>
+<p id="notice" role="status" aria-live="polite"></p>
+</section>
+<aside class="card progress"><div class="progress-head"><div><span class="eyebrow">EL SORTEO</span><h2>Participantes</h2></div><span id="count" class="count">0/10</span></div><div class="track"><div id="bar"></div></div><div id="people" class="people"></div><p class="privacy">🔒 Los resultados son individuales. Solo se comparte el avance.</p></aside>
+</div>
+<footer><button class="quiet" id="adminToggle">Administración</button><span>·</span><button class="quiet" id="sound">🔊 Sonido activo</button></footer>
+<section class="card admin" id="admin" hidden><h2>Administración del sorteo</h2><form id="adminLogin"><label for="adminEmail">Correo del administrador</label><input id="adminEmail" type="email" autocomplete="username" required><label for="adminPass">Contraseña</label><input id="adminPass" type="password" autocomplete="current-password" required><button class="primary">Acceder</button></form><div id="adminPanel" hidden><p>Crea las diez invitaciones privadas o reinicia el sorteo conservando las cuentas.</p><button class="primary" id="setup">Crear invitaciones y sorteo</button><button class="secondary" id="reset">Reiniciar sorteo</button><button class="secondary" id="exportCodes" hidden>Descargar códigos privados</button><pre id="codes" hidden></pre><button class="quiet" id="adminOut">Cerrar sesión de administrador</button></div><p id="adminNotice" role="status"></p></section>
+</main><div id="confetti" aria-hidden="true"></div>
+<script type="module" src="app.js"></script>
+</body></html>
