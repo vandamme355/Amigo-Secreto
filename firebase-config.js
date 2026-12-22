@@ -1,9 +1,11 @@
-// Reemplazar con configuración pública de la aplicación web de Firebase.
+// Configuración pública del SDK web de Firebase.
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyBnX0zxrFtkaOd3GPBKc8bzipWVoNilJMY",
+  authDomain: "amigo-secreto-c31ca.firebaseapp.com",
+  projectId: "amigo-secreto-c31ca",
+  storageBucket: "amigo-secreto-c31ca.firebasestorage.app",
+  messagingSenderId: "211154244230",
+  appId: "1:211154244230:web:d2bf3deef987f7c344b707"
 };
-// Copiar el UID de la cuenta de administrador creada en Firebase Authentication.
+// UID de la cuenta de administrador (pendiente de crear).
 export const adminUid = "";
