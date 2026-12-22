@@ -25,10 +25,10 @@ function renderStatus(){
  const row=document.createElement('div');row.className='person'+(state[n]?.revealed?' drawn':'');
  const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=n[0];
  const name=document.createElement('span');name.textContent=n;
- const s=document.createElement('small');s.textContent=state[n]?.revealed?'✓ Listo':'Pendiente';
+ const s=document.createElement('small');s.textContent=!activeUser?'Por consultar':state[n]?.revealed?'✓ Listo':'Pendiente';
  row.append(avatar,name,s);return row}));
 }
-renderStatus();
+renderStatus();$('count').textContent='—/10';
 function ready(on){$('enter').disabled=!on;$('adminLogin').querySelector('button').disabled=!on;}
 ready(false);
 function clearResult(){show('result',false);$('recipient').textContent='';}
@@ -82,8 +82,14 @@ async function boot(){
  secondary=A.getAuth(core.initializeApp(firebaseConfig,'provisioning'));
  await A.setPersistence(secondary,A.inMemoryPersistence);
  ready(true);
- stopStatuses=F.onSnapshot(F.collection(db,'status'),snap=>{state={};snap.docs.forEach(d=>state[d.id]=d.data());renderStatus();$('connection').textContent=snap.metadata.fromCache?'Sincronizando…':'Sorteo conectado';$('connection').classList.toggle('online',!snap.metadata.fromCache)},e=>{$('connection').textContent='Error de conexión';msg(friendly(e))});
  A.onAuthStateChanged(auth,user=>{activeUser=user;stopPlayer?.();stopPlayer=null;player=null;clearResult();spinning=false;setView();
+ stopStatuses?.();stopStatuses=null;state={};renderStatus();
+ if(!user){$('connection').textContent='Firebase preparado · inicia sesión';$('connection').classList.remove('online');$('count').textContent='—/10';}
+ else{
+  stopStatuses=F.onSnapshot(F.collection(db,'status'),snap=>{state={};snap.docs.forEach(d=>state[d.id]=d.data());renderStatus();$('connection').textContent=snap.metadata.fromCache?'Sincronizando…':'Sorteo conectado';$('connection').classList.toggle('online',!snap.metadata.fromCache)},e=>{$('connection').textContent='Error de conexión';msg(friendly(e))});
+
+ }
+
  if(user&&user.uid!==adminUid){stopPlayer=F.onSnapshot(playerRef(user.uid),snap=>{
  const oldRound=player?.round;player=snap.exists()?snap.data():null;
  if(oldRound&&player?.round!==oldRound){clearResult();msg('Se inició un nuevo sorteo.');}
