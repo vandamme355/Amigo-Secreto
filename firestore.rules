@@ -1,34 +1,52 @@
 rules_version = '2';
+// players/{uid}: name, recipient (nombres permitidos), round (UUID), revealed (bool).
+// status/{name}: uid (identificador de Auth), round (UUID), revealed (bool).
+// Los usuarios solo pueden consultar su asignación y confirmar una vez su sorteo.
+// Los nombres se muestran públicamente en la interfaz; el progreso requiere sesión.
 service cloud.firestore {
  match /databases/{database}/documents {
-  // Sustituir REEMPLAZAR_UID_ADMIN por el UID real de Authentication.
-  function admin(){return request.auth != null && request.auth.uid == "REEMPLAZAR_UID_ADMIN";}
-  function own(uid){return request.auth != null && request.auth.uid == uid;}
-  function validName(n){return n in ['Damy','Christian','Angela','Lili','Eliseo','Micky','Ruben','Felipe','Jorge','Ismael'];}
+  function signedIn(){return request.auth != null;}
+  function admin(){return signedIn() && request.auth.uid == "YRD0IFsHVldnS4SJQa4OP1mR0Sc2";}
+  function own(uid){return signedIn() && request.auth.uid == uid;}
+  function validName(n){return n is string && n in ['Damy','Christian','Angela','Lili','Eliseo','Micky','Ruben','Felipe','Jorge','Ismael'];}
+  function validRound(r){return r is string && r.size() == 36;}
+  function validUid(u){return u is string && u.size() > 0 && u.size() <= 128;}
+  function validPlayer(d){
+   return d.keys().hasAll(['name','recipient','round','revealed']) &&
+    d.keys().hasOnly(['name','recipient','round','revealed']) &&
+    validName(d.name) && validName(d.recipient) && d.name != d.recipient &&
+    validRound(d.round) && d.revealed is bool;
+  }
+  function validStatus(d,name){
+   return validName(name) && d.keys().hasAll(['uid','round','revealed']) &&
+    d.keys().hasOnly(['uid','round','revealed']) &&
+    validUid(d.uid) && validRound(d.round) && d.revealed is bool;
+  }
+  function member(){return signedIn() && exists(/databases/$(database)/documents/players/$(request.auth.uid));}
   match /players/{uid} {
    allow get: if admin() || own(uid);
    allow list: if admin();
-   allow create, delete: if admin();
-   allow update: if admin() || (
+   allow create: if admin() && validUid(uid) && validPlayer(request.resource.data);
+   allow update: if validPlayer(request.resource.data) && (admin() || (
     own(uid) && resource.data.revealed == false &&
     request.resource.data.revealed == true &&
     request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealed']) &&
     getAfter(/databases/$(database)/documents/status/$(resource.data.name)).data.revealed == true &&
     getAfter(/databases/$(database)/documents/status/$(resource.data.name)).data.round == resource.data.round &&
     getAfter(/databases/$(database)/documents/status/$(resource.data.name)).data.uid == uid
-   );
+   ));
   }
   match /status/{name} {
-   allow get, list: if true;
-   allow create, delete: if admin() && validName(name);
-   allow update: if admin() || (
-    own(resource.data.uid) && validName(name) &&
-    resource.data.revealed == false && request.resource.data.revealed == true &&
+   allow read: if admin() || member();
+   allow create: if admin() && validStatus(request.resource.data,name);
+   allow update: if validStatus(request.resource.data,name) && (admin() || (
+    own(resource.data.uid) && resource.data.revealed == false &&
+    request.resource.data.revealed == true &&
     request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealed']) &&
     getAfter(/databases/$(database)/documents/players/$(resource.data.uid)).data.revealed == true &&
     getAfter(/databases/$(database)/documents/players/$(resource.data.uid)).data.name == name &&
     getAfter(/databases/$(database)/documents/players/$(resource.data.uid)).data.round == resource.data.round
-   );
+   ));
   }
   match /{document=**} {allow read, write: if false;}
  }
